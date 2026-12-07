@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
@@ -8,7 +9,17 @@ import 'providers/review_provider.dart';
 import 'theme/app_theme.dart';
 import 'pages/splash_screen.dart';
 
+// Class untuk bypass error SSL Certificate di Android (Hanya untuk Development!)
+class MyHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return super.createHttpClient(context)
+      ..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+  }
+}
+
 void main() {
+  HttpOverrides.global = MyHttpOverrides();
   runApp(const DokemasApp());
 }
 

@@ -734,6 +734,7 @@ class _DetailDestinasiScreenState extends State<DetailDestinasiScreen> {
                         ),
                         const SizedBox(height: 8),
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Icon(
                               Icons.location_on_outlined,
@@ -741,11 +742,13 @@ class _DetailDestinasiScreenState extends State<DetailDestinasiScreen> {
                               size: 18,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              widget.location,
-                              style: const TextStyle(
-                                color: Colors.grey,
-                                fontSize: 14,
+                            Expanded(
+                              child: Text(
+                                widget.location,
+                                style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ],

@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DestinationController;
 use App\Http\Controllers\Api\FacilityController;
 use App\Http\Controllers\Api\ItineraryController;
+use App\Http\Controllers\Api\DestinationRefController;
+use App\Http\Controllers\Api\PreferenceController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -35,7 +37,9 @@ Route::get('categories/{category}', [CategoryController::class, 'show']);
 Route::get('facilities', [FacilityController::class, 'index']);
 Route::get('destinations', [DestinationController::class, 'index']);
 Route::get('destinations/{destination}', [DestinationController::class, 'show']);
-Route::get('destinations/{destination}/reviews', [ReviewController::class, 'index']);
+Route::get('destinations/{destination}/reviews', [ReviewController::class, 'indexByDestination']);
+// Ulasan publik destinasi katalog Pemkab (lewat penunjuk destination_refs)
+Route::get('destination-refs/{ref}/reviews', [ReviewController::class, 'indexByRef']);
 
 /*
 |--------------------------------------------------------------------------
@@ -50,9 +54,21 @@ Route::middleware('auth:sanctum')->group(function () {
     // upload avatar (multipart -> pakai POST; field: avatar)
     Route::post('profile/avatar', [AuthController::class, 'updateProfile']);
 
+    // Penunjuk destinasi katalog Pemkab -> relasi lokal (review/wishlist/itinerary)
+    Route::post('destination-refs', [DestinationRefController::class, 'store']);
+    Route::get('destination-refs/{upstreamId}', [DestinationRefController::class, 'show']);
+    Route::post('destination-refs/bulk', [DestinationRefController::class, 'bulk']);
+
+    // Preferensi wisata (onboarding ala Spotify)
+    Route::get('me/preferences', [PreferenceController::class, 'index']);
+    Route::put('me/preferences', [PreferenceController::class, 'update']);
+    Route::delete('me/preferences', [PreferenceController::class, 'destroy']);
+
     // Reviews
     Route::get('me/reviews', [ReviewController::class, 'myReviews']);
     Route::post('destinations/{destination}/reviews', [ReviewController::class, 'store']);
+    // Ulasan destinasi katalog Pemkab
+    Route::post('destination-refs/{ref}/reviews', [ReviewController::class, 'storeByRef']);
     Route::put('reviews/{review}', [ReviewController::class, 'update']);
     Route::delete('reviews/{review}', [ReviewController::class, 'destroy']);
 
@@ -60,6 +76,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('wishlist', [WishlistController::class, 'index']);
     Route::post('wishlist', [WishlistController::class, 'store']);
     Route::post('wishlist/toggle', [WishlistController::class, 'toggle']);
+    Route::delete('wishlist/ref/{ref}', [WishlistController::class, 'destroyByRef']);
     Route::delete('wishlist/{destination}', [WishlistController::class, 'destroy']);
 
     // Itineraries

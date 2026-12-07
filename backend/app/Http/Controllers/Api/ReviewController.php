@@ -3,13 +3,34 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Destination;
+use App\Models\DestinationRef;
 use App\Models\Review;
 use Illuminate\Http\Request;
 
+/**
+ * Ulasan untuk destinasi.
+ *
+ * Mendukung dua sumber destinasi:
+ *  - `destination_ref_id` → destinasi katalog live API Pemkab (utama).
+ *  - `destination_id`     → destinasi lokal lama (kompatibilitas admin).
+ *
+ * Endpoint memakai `destination-refs/{ref}/reviews` untuk katalog Pemkab,
+ * dan `destinations/{id}/reviews` untuk destinasi lokal.
+ */
 class ReviewController extends Controller
 {
-    public function index(Destination $destination)
+    /** GET /api/destination-refs/{ref}/reviews — ulasan publik satu destinasi katalog. */
+    public function indexByRef(DestinationRef $ref)
+    {
+        return $ref->reviews()
+            ->with('user:id,name,avatar')
+            ->where('status', 'public')
+            ->latest()
+            ->get();
+    }
+
+    /** GET /api/destinations/{destination}/reviews — kompatibilitas lama. */
+    public function indexByDestination(\App\Models\Destination $destination)
     {
         return $destination->reviews()
             ->with('user:id,name,avatar')
@@ -21,28 +42,57 @@ class ReviewController extends Controller
     public function myReviews(Request $request)
     {
         return $request->user()->reviews()
-            ->with('destination:id,name,thumbnail')
+            ->with([
+                'destination:id,name,thumbnail',
+                'destinationRef:id,upstream_id,name,image_url,category_name,sub_category_name',
+            ])
             ->latest()
             ->get();
     }
 
-    public function store(Request $request, Destination $destination)
+    /** POST /api/destination-refs/{ref}/reviews */
+    public function storeByRef(Request $request, DestinationRef $ref)
     {
         $data = $request->validate([
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
-            'comment' => ['nullable', 'string'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $review = Review::updateOrCreate(
+            [
+                'user_id' => $request->user()->id,
+                'destination_ref_id' => $ref->id,
+                'destination_id' => null,
+            ],
+            [
+                'rating' => $data['rating'],
+                'comment' => $data['comment'] ?? null,
+                // Selalu menunggu moderasi admin.
+                'status' => 'pending',
+            ],
+        );
+
+        return response()->json($review->load('user:id,name,avatar'), 201);
+    }
+
+    /** POST /api/destinations/{destination}/reviews — kompatibilitas lama. */
+    public function store(Request $request, \App\Models\Destination $destination)
+    {
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $review = Review::updateOrCreate(
             ['user_id' => $request->user()->id, 'destination_id' => $destination->id],
             [
-                'rating' => $data['rating'], 
+                'rating' => $data['rating'],
                 'comment' => $data['comment'] ?? null,
-                'status' => 'pending' // Force status to pending for admin review
+                'status' => 'pending',
             ],
         );
 
-        $destination->recalcRating(); // This might include pending, should we only count public? Let's assume recalcRating handles it or counts all for now.
+        $destination->recalcRating();
 
         return response()->json($review->load('user:id,name,avatar'), 201);
     }
@@ -53,27 +103,26 @@ class ReviewController extends Controller
 
         $data = $request->validate([
             'rating' => ['sometimes', 'integer', 'min:1', 'max:5'],
-            'comment' => ['nullable', 'string'],
+            'comment' => ['nullable', 'string', 'max:2000'],
         ]);
-        
-        $data['status'] = 'pending'; // Reset status to pending when updated
+
+        $data['status'] = 'pending';
 
         $review->update($data);
-        $review->destination->recalcRating();
+        $review->destination?->recalcRating();
 
         return response()->json($review->load('user:id,name,avatar'));
     }
 
     public function destroy(Request $request, Review $review)
     {
-        // owner or admin may delete (admin = moderation)
         if (! $request->user()->isAdmin() && $review->user_id !== $request->user()->id) {
             abort(403, 'Forbidden.');
         }
 
         $destination = $review->destination;
         $review->delete();
-        $destination->recalcRating();
+        $destination?->recalcRating();
 
         return response()->json(['message' => 'Review deleted.']);
     }

@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'avatar', 'google_id'])]
+#[Fillable(['name', 'email', 'password', 'role', 'avatar', 'google_id', 'preferences_completed_at'])]
 #[Hidden(['password', 'remember_token'])]
 #[Appends(['avatar_url'])]
 class User extends Authenticatable
@@ -27,6 +27,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'preferences_completed_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -54,5 +55,17 @@ class User extends Authenticatable
     public function itineraries(): HasMany
     {
         return $this->hasMany(Itinerary::class);
+    }
+
+    /** Preferensi wisata dari onboarding (taksonomi upstream API Pemkab). */
+    public function preferences(): HasMany
+    {
+        return $this->hasMany(UserPreference::class);
+    }
+
+    public function hasCompletedPreferences(): bool
+    {
+        return $this->preferences_completed_at !== null
+            || $this->preferences()->exists();
     }
 }

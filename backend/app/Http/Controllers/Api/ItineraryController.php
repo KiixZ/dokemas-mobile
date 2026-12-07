@@ -36,7 +36,10 @@ class ItineraryController extends Controller
     {
         $this->authorizeOwner($request, $itinerary);
 
-        return $itinerary->load('items.destination.category');
+        return $itinerary->load([
+            'items.destination.category',
+            'items.destinationRef',
+        ]);
     }
 
     public function update(Request $request, Itinerary $itinerary)
@@ -68,17 +71,18 @@ class ItineraryController extends Controller
         $this->authorizeOwner($request, $itinerary);
 
         $data = $request->validate([
-            'destination_id' => ['required', 'exists:destinations,id'],
+            'destination_id' => ['required_without:destination_ref_id', 'nullable', 'exists:destinations,id'],
+            'destination_ref_id' => ['required_without:destination_id', 'nullable', 'exists:destination_refs,id'],
             'visit_date' => ['nullable', 'date'],
             'visit_time' => ['nullable', 'date_format:H:i'],
             'order' => ['nullable', 'integer', 'min:0'],
             'note' => ['nullable', 'string'],
         ]);
 
-        $data['order'] = $data['order'] ?? ($itinerary->items()->max('order') + 1);
+        $data['order'] = $data['order'] ?? (($itinerary->items()->max('order') ?? 0) + 1);
         $item = $itinerary->items()->create($data);
 
-        return response()->json($item->load('destination'), 201);
+        return response()->json($item->load(['destination', 'destinationRef']), 201);
     }
 
     public function removeItem(Request $request, Itinerary $itinerary, ItineraryItem $item)
