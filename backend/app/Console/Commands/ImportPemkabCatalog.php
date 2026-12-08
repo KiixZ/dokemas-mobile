@@ -125,8 +125,8 @@ class ImportPemkabCatalog extends Command
                     'slug' => $destination->exists ? $destination->slug : $this->uniqueSlug($detail['slug'] ?? $detail['nama'], $id),
                     'description' => $detail['deskripsi'] ?? $detail['deskripsi_android'] ?? null,
                     'address' => $detail['alamat'] ?? null,
-                    'latitude' => $detail['latitude'] ?? null,
-                    'longitude' => $detail['longitude'] ?? null,
+                    'latitude' => $this->coordinate($detail['latitude'] ?? null, 90),
+                    'longitude' => $this->coordinate($detail['longitude'] ?? null, 180),
                     'phone' => $detail['no_telp'] ?? null,
                     'catalog_payload' => $detail,
                 ])->save();
@@ -145,5 +145,11 @@ class ImportPemkabCatalog extends Command
     private function uniqueSlug(string $name, int $id): string
     {
         return Str::slug($name).'-pemkab-'.$id;
+    }
+
+    private function coordinate(mixed $value, int $limit): ?float
+    {
+        $value = str_replace(',', '.', trim((string) $value));
+        return is_numeric($value) && abs((float) $value) <= $limit ? (float) $value : null;
     }
 }

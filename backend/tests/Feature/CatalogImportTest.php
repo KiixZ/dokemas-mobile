@@ -18,12 +18,14 @@ class CatalogImportTest extends TestCase
             '*/objek/sub_kategori*' => Http::response(['data' => [['id' => '25', 'kategori_id' => '6', 'nama' => 'Alam', 'slug' => 'alam']]]),
             '*/banner/list' => Http::response(['data' => [['id' => '1', 'gambar' => 'https://example.test/banner.jpg', 'is_aktif' => 'YA']]]),
             '*/objek/list' => Http::response(['data' => [['id' => '484', 'nama' => 'Curug', 'sub_kategori' => ['kategori_id' => '6']]]]),
-            '*/objek/detail*' => Http::response(['data' => ['id' => '484', 'kategori_id' => '6', 'sub_kategori_id' => '25', 'nama' => 'Curug', 'slug' => 'curug', 'gambar' => 'https://example.test/a.jpg', 'latitude' => '-7.42', 'longitude' => '109.23', 'gallery' => []]]),
+            '*/objek/detail*' => Http::response(['data' => ['id' => '484', 'kategori_id' => '6', 'sub_kategori_id' => '25', 'nama' => 'Curug', 'slug' => 'curug', 'gambar' => 'https://example.test/a.jpg', 'latitude' => '-7,5386902', 'longitude' => '109,1411913', 'gallery' => []]]),
         ]);
 
         $this->artisan('catalog:import', ['--api-key' => 'test'])->assertExitCode(0);
         $this->artisan('catalog:import', ['--api-key' => 'test'])->assertExitCode(0);
         $this->assertSame(1, Destination::where('upstream_id', 484)->count());
+        $this->assertEqualsWithDelta(-7.5386902, Destination::where('upstream_id', 484)->value('latitude'), 0.0000001);
+        $this->assertEqualsWithDelta(109.1411913, Destination::where('upstream_id', 484)->value('longitude'), 0.0000001);
         $this->getJson('/api/catalog/categories')->assertOk()->assertJsonPath('data.0.id', '6');
         $this->getJson('/api/catalog/sub-categories?kategori_id=6')->assertOk()->assertJsonPath('data.0.id', 25);
         $this->getJson('/api/catalog/destinations?category_id=6')->assertOk()->assertJsonPath('data.0.id', '484');
