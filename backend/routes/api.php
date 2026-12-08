@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CatalogController;
 use App\Http\Controllers\Api\DestinationController;
 use App\Http\Controllers\Api\FacilityController;
 use App\Http\Controllers\Api\ItineraryController;
@@ -38,6 +39,14 @@ Route::get('facilities', [FacilityController::class, 'index']);
 Route::get('destinations', [DestinationController::class, 'index']);
 Route::get('destinations/{destination}', [DestinationController::class, 'show']);
 Route::get('destinations/{destination}/reviews', [ReviewController::class, 'indexByDestination']);
+Route::prefix('catalog')->group(function () {
+    Route::get('categories', [CatalogController::class, 'categories']);
+    Route::get('sub-categories', [CatalogController::class, 'subCategories']);
+    Route::get('banners', [CatalogController::class, 'banners']);
+    Route::get('destinations', [CatalogController::class, 'destinations']);
+    Route::get('nearby', [CatalogController::class, 'nearby']);
+    Route::get('destinations/{upstreamId}', [CatalogController::class, 'detail']);
+});
 // Ulasan publik destinasi katalog Pemkab (lewat penunjuk destination_refs)
 Route::get('destination-refs/{ref}/reviews', [ReviewController::class, 'indexByRef']);
 
@@ -82,6 +91,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Itineraries
     Route::apiResource('itineraries', ItineraryController::class);
     Route::post('itineraries/{itinerary}/items', [ItineraryController::class, 'addItem']);
+    Route::patch('itineraries/{itinerary}/items/{item}', [ItineraryController::class, 'updateItem']);
     Route::delete('itineraries/{itinerary}/items/{item}', [ItineraryController::class, 'removeItem']);
 
     /*

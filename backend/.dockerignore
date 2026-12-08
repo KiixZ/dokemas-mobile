@@ -21,6 +21,7 @@ Thumbs.db
 *.sw[a-p]
 
 # Test & docs
+/tests
 tests
 phpunit.xml
 CHANGELOG

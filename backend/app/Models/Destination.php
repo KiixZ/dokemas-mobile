@@ -15,6 +15,7 @@ class Destination extends Model
         'category_id', 'name', 'slug', 'description', 'address',
         'latitude', 'longitude', 'price', 'opening_hours', 'phone',
         'thumbnail', 'rating_avg', 'rating_count', 'is_popular',
+        'upstream_id', 'catalog_sub_category_id', 'catalog_payload',
     ];
 
     protected $appends = ['thumbnail_url'];
@@ -32,12 +33,18 @@ class Destination extends Model
             'price' => 'float',
             'rating_avg' => 'float',
             'is_popular' => 'boolean',
+            'catalog_payload' => 'array',
         ];
     }
 
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function catalogSubCategory(): BelongsTo
+    {
+        return $this->belongsTo(CatalogSubCategory::class);
     }
 
     public function reviews(): HasMany

@@ -85,6 +85,19 @@ class ItineraryController extends Controller
         return response()->json($item->load(['destination', 'destinationRef']), 201);
     }
 
+    public function updateItem(Request $request, Itinerary $itinerary, ItineraryItem $item)
+    {
+        $this->authorizeOwner($request, $itinerary);
+        if ($item->itinerary_id !== $itinerary->id) {
+            abort(404);
+        }
+
+        $data = $request->validate(['visit_time' => ['required', 'date_format:H:i']]);
+        $item->update($data);
+
+        return response()->json($item->fresh());
+    }
+
     public function removeItem(Request $request, Itinerary $itinerary, ItineraryItem $item)
     {
         $this->authorizeOwner($request, $itinerary);
