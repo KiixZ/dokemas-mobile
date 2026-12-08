@@ -89,6 +89,11 @@ class ImportPemkabCatalog extends Command
             $imported = 0;
             foreach ($items as $item) {
                 $id = (int) $item['id'];
+                $categoryId = (int) ($item['sub_kategori']['kategori_id'] ?? 0);
+                if ($categoryId === 24 && preg_match('/(?<!\d)(?:19|20)\d{2}(?!\d)/', $item['nama'], $year)
+                    && (int) $year[0] < (int) date('Y')) {
+                    continue;
+                }
                 // Preserve upstream ID; review/wishlist/itinerary destination_refs still point to it.
                 $detail = $this->fetch('/api/mobile/objek/detail', ['id' => $id]);
                 if (! isset($detail['id'])) {

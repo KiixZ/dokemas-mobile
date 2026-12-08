@@ -12,7 +12,9 @@ class CatalogController extends Controller
 {
     public function categories()
     {
-        return response()->json(['data' => Category::whereNotNull('upstream_id')->orderBy('id')->get()->map(fn ($c) => [
+        // Only categories published with an icon by the catalog endpoint; imported
+        // destinations can reference additional hidden categories without showing them in the app.
+        return response()->json(['data' => Category::whereNotNull('upstream_id')->whereNotNull('image_url')->orderBy('id')->get()->map(fn ($c) => [
             'id' => (string) $c->upstream_id, 'nama' => $c->name, 'slug' => $c->slug, 'gambar' => $c->image_url,
         ])]);
     }
@@ -85,6 +87,9 @@ class CatalogController extends Controller
             'sub_kategori' => $payload['sub_kategori'] ?? null,
             'pengelola_objek' => $payload['pengelola_objek'] ?? null,
             'is_pemda' => $payload['is_pemda'] ?? '0',
+            // Needed by the app for distance sort and route directions.
+            'latitude' => $d->latitude,
+            'longitude' => $d->longitude,
         ];
     }
 }
