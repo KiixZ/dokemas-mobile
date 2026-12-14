@@ -19,6 +19,17 @@ use Illuminate\Http\Request;
  */
 class ReviewController extends Controller
 {
+    /** GET /api/destination-refs/upstream/{upstreamId}/reviews — publik, untuk app. */
+    public function indexByUpstream(int $upstreamId)
+    {
+        $ref = DestinationRef::where('upstream_id', $upstreamId)->first();
+        if (! $ref) {
+            return response()->json([]);
+        }
+
+        return $this->indexByRef($ref);
+    }
+
     /** GET /api/destination-refs/{ref}/reviews — ulasan publik satu destinasi katalog. */
     public function indexByRef(DestinationRef $ref)
     {

@@ -52,6 +52,7 @@ Route::prefix('catalog')->group(function () {
     Route::get('destinations/{upstreamId}', [CatalogController::class, 'detail']);
 });
 // Ulasan publik destinasi katalog Pemkab (lewat penunjuk destination_refs)
+Route::get('destination-refs/upstream/{upstreamId}/reviews', [ReviewController::class, 'indexByUpstream']);
 Route::get('destination-refs/{ref}/reviews', [ReviewController::class, 'indexByRef']);
 
 /*
