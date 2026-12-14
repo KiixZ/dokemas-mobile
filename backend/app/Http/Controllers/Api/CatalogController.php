@@ -68,6 +68,7 @@ class CatalogController extends Controller
         $payload['longitude'] = $destination->longitude;
         $payload['no_telp'] = $destination->phone;
         $payload['gambar'] = $destination->thumbnail_url ?: ($payload['gambar'] ?? null);
+        $payload['rating'] = $destination->rating_count > 0 ? number_format($destination->rating_avg, 1, '.', '') : null;
         if ($destination->images()->exists()) {
             $payload['gallery'] = $destination->images->map(fn ($image) => ['gambar' => $image->image_url])->all();
         }
@@ -87,6 +88,8 @@ class CatalogController extends Controller
             'sub_kategori' => $payload['sub_kategori'] ?? null,
             'pengelola_objek' => $payload['pengelola_objek'] ?? null,
             'is_pemda' => $payload['is_pemda'] ?? '0',
+            // Rating rata-rata dari ulasan publik (null bila belum ada ulasan).
+            'rating' => $d->rating_count > 0 ? number_format($d->rating_avg, 1, '.', '') : null,
             // Needed by the app for distance sort and route directions.
             'latitude' => $d->latitude,
             'longitude' => $d->longitude,

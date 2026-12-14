@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Destination;
 use App\Models\Review;
 use Illuminate\Http\Request;
 
@@ -32,10 +33,10 @@ class ReviewController extends Controller
         ]);
 
         $review->update($data);
-        
-        if ($review->destination) {
-            $review->destination->recalcRating();
-        }
+
+        $destination = $review->destination
+            ?? Destination::where('upstream_id', $review->destinationRef?->upstream_id)->first();
+        $destination?->recalcRating();
 
         return response()->json($review->load(['user:id,name,avatar', 'destination:id,name']));
     }
@@ -45,11 +46,10 @@ class ReviewController extends Controller
      */
     public function destroy(Review $review)
     {
-        $destination = $review->destination;
+        $destination = $review->destination
+            ?? Destination::where('upstream_id', $review->destinationRef?->upstream_id)->first();
         $review->delete();
-        if ($destination) {
-            $destination->recalcRating();
-        }
+        $destination?->recalcRating();
 
         return response()->json(['message' => 'Review deleted.']);
     }

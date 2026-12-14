@@ -50,7 +50,8 @@ class PreferenceController extends Controller
     public function update(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'preferences' => ['required', 'array', 'min:1', 'max:20'],
+            // Minat opsional: array kosong = pengguna melewati onboarding ("Lewati").
+            'preferences' => ['present', 'array', 'max:20'],
             'preferences.*.upstream_category_id' => ['required', 'integer', 'min:1'],
             'preferences.*.category_name' => ['required', 'string', 'max:100'],
             'preferences.*.category_slug' => ['nullable', 'string', 'max:100'],

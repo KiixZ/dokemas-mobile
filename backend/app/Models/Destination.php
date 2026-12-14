@@ -69,9 +69,17 @@ class Destination extends Model
 
     public function recalcRating(): void
     {
-        $publicReviews = $this->reviews()->where('status', 'public');
-        $this->rating_avg = (float) round($publicReviews->avg('rating') ?? 0, 2);
-        $this->rating_count = $publicReviews->count();
+        // Ulasan destinasi katalog Pemkab disimpan di destination_refs (upstream_id
+        // sama), bukan lewat destination_id — hitung keduanya.
+        $refIds = DestinationRef::where('upstream_id', $this->upstream_id)->pluck('id');
+        $publicReviews = Review::where('status', 'public')->where(function ($q) use ($refIds) {
+            $q->where('destination_id', $this->id);
+            if ($refIds->isNotEmpty()) {
+                $q->orWhereIn('destination_ref_id', $refIds);
+            }
+        });
+        $this->rating_avg = (float) round((clone $publicReviews)->avg('rating') ?? 0, 2);
+        $this->rating_count = (clone $publicReviews)->count();
         $this->save();
     }
 }
