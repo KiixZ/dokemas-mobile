@@ -23,7 +23,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->symbols()],
+            'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
         ]);
 
         $user = User::create([
@@ -121,15 +121,6 @@ class AuthController extends Controller
             throw ValidationException::withMessages([
                 'email' => ['Email atau password salah.'],
             ]);
-        }
-
-        // Email belum diverifikasi: minta verifikasi dulu, jangan terbitkan token.
-        if ($user->email_verified_at === null) {
-            return response()->json([
-                'message' => 'Email belum diverifikasi. Cek kode verifikasi di email Anda.',
-                'verification_required' => true,
-                'email' => $user->email,
-            ], 403);
         }
 
         $token = $user->createToken('mobile')->plainTextToken;
