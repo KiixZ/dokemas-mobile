@@ -18,7 +18,7 @@
         </div>
         <div class="card-body">
             <div id="login-error" class="alert alert-danger d-none py-2 small"></div>
-            <form id="login-form">
+            <form id="login-form" onsubmit="event.preventDefault()">
                 <div class="mb-3">
                     <label class="form-label">Email</label>
                     <input type="email" name="email" class="form-control" required autofocus>
@@ -108,6 +108,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.10.5/dist/js/adminlte.min.js"></script>
-<script src="{{ asset('admin-assets/app.js') }}"></script>
+<script src="/admin-assets/app.js"></script>
 </body>
 </html>
