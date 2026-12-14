@@ -196,8 +196,16 @@
         <div class="col-md-6"><label class="form-label">Thumbnail</label>
           <input class="form-control" type="file" name="thumbnail" accept="image/*">
           ${src.thumbnail_url ? `<img src="${esc(src.thumbnail_url)}" class="mt-2 rounded" style="height:64px">` : ''}</div>
-        <div class="col-md-6 d-flex align-items-center">
-          <div class="form-check mt-4"><input class="form-check-input" type="checkbox" name="is_popular" id="f-pop" ${src.is_popular ? 'checked' : ''}>
+        <div class="col-md-6"><label class="form-label">Galeri destinasi</label>
+          <input class="form-control" type="file" name="images" accept="image/*" multiple>
+          <div class="form-text">Bisa pilih beberapa foto sekaligus (JPG/PNG/WebP, maks 5 MB/foto).</div>
+          ${(src.images || []).length ? `<div class="d-flex flex-wrap gap-2 mt-2" id="dest-gallery">${src.images.map(img => `
+            <div class="position-relative" data-img="${img.id}">
+              <img src="${esc(img.image_url)}" class="rounded" style="height:56px">
+              <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 p-0 px-1" data-del-img="${img.id}" title="Hapus foto">&times;</button>
+            </div>`).join('')}</div>` : ''}</div>
+        <div class="col-12">
+          <div class="form-check"><input class="form-check-input" type="checkbox" name="is_popular" id="f-pop" ${src.is_popular ? 'checked' : ''}>
             <label class="form-check-label" for="f-pop">Tampilkan sebagai destinasi populer</label></div>
         </div>
         <div class="col-12"><label class="form-label d-block">Fasilitas</label>
@@ -214,9 +222,19 @@
       fd.getAll('facility_ids').forEach(id => out.append('facility_ids[]', id));
       const thumb = fd.get('thumbnail');
       if (thumb && thumb.size) out.append('thumbnail', thumb);
+      fd.getAll('images').forEach(f => { if (f && f.size) out.append('images[]', f); });
       if (d) out.append('_method', 'PUT');
       await api(d ? `/admin/destinations/${d}` : '/admin/destinations', { method: 'POST', form: out });
       toast(d ? 'Destinasi diperbarui.' : 'Destinasi ditambahkan.');
+    });
+    $('#dest-gallery')?.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-del-img]');
+      if (!btn || !confirm('Hapus foto galeri ini?')) return;
+      try {
+        await api(`/admin/destination-images/${btn.dataset.delImg}`, { method: 'DELETE' });
+        btn.closest('[data-img]').remove();
+        toast('Foto dihapus.');
+      } catch (err) { toast(err.message, false); }
     });
   }
 
